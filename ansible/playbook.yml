@@ -18,8 +18,8 @@
           - ca-certificates
           - jq
           - nodejs
-          - npm
         state: present
+        install_recommends: false
 
     - name: Ensure dedicated application system group exists
       ansible.builtin.group:
