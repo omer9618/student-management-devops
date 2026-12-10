@@ -1,0 +1,48 @@
+name: Student Management System CI
+
+on:
+  push:
+    branches:
+      - main
+      - development
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - development
+
+jobs:
+  build-and-test:
+    name: Build, Lint, and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run code quality lint check (ESLint)
+        run: npm run lint
+
+      - name: Build application artifacts
+        run: npm run build
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Verify Docker image build
+        run: docker build -t student-management-system:ci .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sms-build-dist
+          path: dist/
