@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_URL="${1:-http://127.0.0.1:{{ app_port }}/api/health}"
+echo "[$(date -Iseconds)] Checking {{ app_name }} health at ${APP_URL}..."
+curl -fsS "${APP_URL}" | jq .

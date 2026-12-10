@@ -1,0 +1,18 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssh-server python3 sudo \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/run/sshd \
+    && useradd -m -s /bin/bash devops \
+    && echo "devops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/devops \
+    && chmod 0440 /etc/sudoers.d/devops \
+    && mkdir -p /home/devops/.ssh \
+    && chown -R devops:devops /home/devops/.ssh \
+    && chmod 700 /home/devops/.ssh
+
+EXPOSE 22
+
+CMD ["/usr/sbin/sshd", "-D"]

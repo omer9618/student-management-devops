@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+terraform
+ansible
+screenshots
+logs
+*.log
+.env
+data
+SUBMISSION_REPORT.md

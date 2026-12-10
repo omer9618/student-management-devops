@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sms-postgres-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sms_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sms_password}
+      POSTGRES_DB: ${POSTGRES_DB:-student_management}
+    volumes:
+      - sms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sms_user} -d ${POSTGRES_DB:-student_management}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sms-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: student-management-system:1.0
+    container_name: sms-web-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-sms_user}:${POSTGRES_PASSWORD:-sms_password}@db:5432/${POSTGRES_DB:-student_management}
+      SEED_DATA: "true"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    networks:
+      - sms-network
+
+volumes:
+  sms_pgdata:
+    name: sms_pgdata
+
+networks:
+  sms-network:
+    name: sms-network
+    driver: bridge

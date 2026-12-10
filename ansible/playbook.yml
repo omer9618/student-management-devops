@@ -1,0 +1,78 @@
+---
+- name: Configure Student Management System Application Server
+  hosts: app_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update APT package index (cached for 1 hour for idempotency)
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install required runtime and DevOps dependencies
+      ansible.builtin.apt:
+        name:
+          - curl
+          - git
+          - ca-certificates
+          - jq
+          - nodejs
+          - npm
+        state: present
+
+    - name: Ensure dedicated application system group exists
+      ansible.builtin.group:
+        name: "{{ app_group }}"
+        state: present
+        system: true
+
+    - name: Ensure dedicated application system user exists
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        group: "{{ app_group }}"
+        home: "{{ app_dir }}"
+        shell: /usr/sbin/nologin
+        system: true
+        create_home: false
+        state: present
+
+    - name: Create application directory structure
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: "0755"
+      loop:
+        - "{{ app_dir }}"
+        - "{{ app_dir }}/config"
+        - "{{ app_dir }}/logs"
+        - "{{ app_dir }}/scripts"
+
+    - name: Deploy application environment configuration file
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "{{ app_dir }}/config/app.env"
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: "0640"
+
+    - name: Deploy automated healthcheck monitoring script
+      ansible.builtin.template:
+        src: templates/healthcheck.sh.j2
+        dest: "{{ app_dir }}/scripts/healthcheck.sh"
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: "0755"
+
+    - name: Configure global application environment profile
+      ansible.builtin.copy:
+        dest: /etc/profile.d/sms-env.sh
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          export SMS_APP_DIR="{{ app_dir }}"
+          export SMS_APP_ENV="{{ app_env }}"
+          export SMS_APP_PORT="{{ app_port }}"
