@@ -106,4 +106,16 @@ describe('Student Management System API', () => {
     const getRes = await request(app).get('/api/students/2');
     assert.equal(getRes.status, 404);
   });
+
+  it('TC-08: filters students by search query and department', async () => {
+    const searchRes = await request(app).get('/api/students?search=ayesha');
+    assert.equal(searchRes.status, 200);
+    assert.equal(searchRes.body.count, 1);
+    assert.equal(searchRes.body.students[0].studentId, '02-131232-001');
+
+    const deptRes = await request(app).get('/api/students?department=Artificial%20Intelligence');
+    assert.equal(deptRes.status, 200);
+    assert.equal(deptRes.body.count, 1);
+    assert.equal(deptRes.body.students[0].fullName, 'Hina Tariq');
+  });
 });

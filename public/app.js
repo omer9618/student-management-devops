@@ -10,6 +10,8 @@
   const deleteDialog = document.getElementById('delete-dialog');
   const deleteDialogDesc = document.getElementById('delete-dialog-desc');
   const refreshBtn = document.getElementById('refresh-btn');
+  const searchInput = document.getElementById('search-input');
+  const departmentFilter = document.getElementById('department-filter');
   const statusBanner = document.getElementById('status-banner');
   const appVersionEl = document.getElementById('app-version');
   const storageBadgeEl = document.getElementById('storage-badge');
@@ -242,7 +244,15 @@
 
   async function loadStudents() {
     try {
-      const res = await fetch('/api/students');
+      const params = new URLSearchParams();
+      if (searchInput && searchInput.value.trim()) {
+        params.set('search', searchInput.value.trim());
+      }
+      if (departmentFilter && departmentFilter.value) {
+        params.set('department', departmentFilter.value);
+      }
+      const query = params.toString();
+      const res = await fetch(query ? `/api/students?${query}` : '/api/students');
       if (!res.ok) throw new Error('Unable to load student records.');
       const payload = await res.json();
       currentStudents = payload.students || [];
@@ -371,6 +381,13 @@
   refreshBtn.addEventListener('click', () => {
     loadStudents();
   });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => loadStudents());
+  }
+  if (departmentFilter) {
+    departmentFilter.addEventListener('change', () => loadStudents());
+  }
 
   fetchHealth();
   loadStudents();

@@ -24,9 +24,24 @@ function createApp({ storage, version = pkg.version } = {}) {
     });
   });
 
-  app.get('/api/students', async (_req, res, next) => {
+  app.get('/api/students', async (req, res, next) => {
     try {
-      const students = await storage.list();
+      const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+      const department = typeof req.query.department === 'string' ? req.query.department.trim() : '';
+
+      let students = await storage.list();
+      if (department) {
+        students = students.filter((s) => s.department.toLowerCase() === department.toLowerCase());
+      }
+      if (search) {
+        students = students.filter(
+          (s) =>
+            s.fullName.toLowerCase().includes(search) ||
+            s.studentId.toLowerCase().includes(search) ||
+            s.email.toLowerCase().includes(search)
+        );
+      }
+
       res.json({
         count: students.length,
         students,

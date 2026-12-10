@@ -17,7 +17,7 @@
         </div>
       </div>
       <div class="header-badges">
-        <span class="badge badge-version" id="app-version">v1.0.0</span>
+        <span class="badge badge-version" id="app-version">v1.1.0</span>
         <span class="badge badge-storage" id="storage-badge">Connecting...</span>
       </div>
     </div>
@@ -181,6 +181,24 @@
         </div>
 
         <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="filter-bar" role="search" aria-label="Filter enrolled students">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search by name, Student ID, or email..."
+            aria-label="Search students by name, Student ID, or email"
+          >
+          <select id="department-filter" aria-label="Filter by department">
+            <option value="">All Departments</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Artificial Intelligence">Artificial Intelligence</option>
+            <option value="Cyber Security">Cyber Security</option>
+            <option value="Data Science">Data Science</option>
+          </select>
+        </div>
 
         <div tabindex="0" role="region" aria-labelledby="students-table-caption" class="table-wrapper">
           <table id="students-table">

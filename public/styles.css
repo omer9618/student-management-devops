@@ -195,6 +195,19 @@ body {
   color: var(--text-muted);
 }
 
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 230px);
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
 .field {
   margin-bottom: 0.9rem;
 }
