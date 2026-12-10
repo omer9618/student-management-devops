@@ -21,7 +21,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: student-management-system:1.0
+    image: student-management-system:1.1
     container_name: sms-web-app
     restart: unless-stopped
     depends_on:
