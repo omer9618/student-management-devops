@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System — DevOps Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SMS</span>
+        <div>
+          <h1>Student Management System</h1>
+          <p class="subtitle">Bahria University Karachi Campus &middot; SEN-429 DevOps Pipeline</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-version" id="app-version">v1.0.0</span>
+        <span class="badge badge-storage" id="storage-badge">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" aria-label="Student summary metrics">
+      <article class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <strong class="stat-value" id="stat-total">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average GPA</span>
+        <strong class="stat-value" id="stat-gpa">0.00</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Departments</span>
+        <strong class="stat-value" id="stat-departments">0</strong>
+      </article>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card form-card" aria-labelledby="add-student-heading">
+        <h2 id="add-student-heading">Add New Student</h2>
+        <form id="add-student-form" novalidate>
+          <div class="field">
+            <label for="add-student-id">Student ID</label>
+            <span id="add-student-id-hint" class="hint">Format: 02-131232-045 (3–20 letters, numbers, or hyphens)</span>
+            <input
+              type="text"
+              id="add-student-id"
+              name="studentId"
+              required
+              pattern="[A-Za-z0-9\-]{3,20}"
+              placeholder="02-131232-045"
+              aria-describedby="add-student-id-hint"
+              data-error="add-student-id-error"
+            >
+            <div id="add-student-id-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter 3–20 letters, numbers, or hyphens (e.g., 02-131232-045).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="add-full-name">Full Name</label>
+            <span id="add-full-name-hint" class="hint">Student's official full name (2–100 characters)</span>
+            <input
+              type="text"
+              id="add-full-name"
+              name="fullName"
+              required
+              minlength="2"
+              maxlength="100"
+              placeholder="e.g., Zainab Fatima"
+              autocomplete="name"
+              aria-describedby="add-full-name-hint"
+              data-error="add-full-name-error"
+            >
+            <div id="add-full-name-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter a full name between 2 and 100 characters.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="add-email">University Email</label>
+            <span id="add-email-hint" class="hint">Format: student@bahria.edu.pk</span>
+            <input
+              type="email"
+              id="add-email"
+              name="email"
+              required
+              placeholder="zainab.fatima@bahria.edu.pk"
+              autocomplete="email"
+              aria-describedby="add-email-hint"
+              data-error="add-email-error"
+            >
+            <div id="add-email-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter a valid email address in the format you@example.com.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="add-department">Department</label>
+            <span id="add-department-hint" class="hint">Select the enrolled academic program</span>
+            <select
+              id="add-department"
+              name="department"
+              required
+              aria-describedby="add-department-hint"
+              data-error="add-department-error"
+            >
+              <option value="">Choose department...</option>
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+              <option value="Cyber Security">Cyber Security</option>
+              <option value="Data Science">Data Science</option>
+            </select>
+            <div id="add-department-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Please select a department.
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="add-semester">Semester</label>
+              <span id="add-semester-hint" class="hint">1 to 8</span>
+              <input
+                type="number"
+                id="add-semester"
+                name="semester"
+                required
+                min="1"
+                max="8"
+                step="1"
+                value="7"
+                aria-describedby="add-semester-hint"
+                data-error="add-semester-error"
+              >
+              <div id="add-semester-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span> Enter a semester from 1 to 8.
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="add-gpa">CGPA</label>
+              <span id="add-gpa-hint" class="hint">0.00 to 4.00</span>
+              <input
+                type="number"
+                id="add-gpa"
+                name="gpa"
+                required
+                min="0"
+                max="4"
+                step="0.01"
+                placeholder="3.65"
+                aria-describedby="add-gpa-hint"
+                data-error="add-gpa-error"
+              >
+              <div id="add-gpa-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span> Enter a GPA between 0.00 and 4.00.
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="add-submit-btn">Add Student</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card roster-card" aria-labelledby="students-table-caption">
+        <div class="roster-header">
+          <div>
+            <h2>Enrolled Students</h2>
+            <p class="section-note">Manage live records stored in the backend service.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh</button>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div tabindex="0" role="region" aria-labelledby="students-table-caption" class="table-wrapper">
+          <table id="students-table">
+            <caption id="students-table-caption" class="visually-hidden">Enrolled students directory</caption>
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Student ID</th>
+                <th scope="col">Email</th>
+                <th scope="col">Department</th>
+                <th scope="col">Semester</th>
+                <th scope="col">CGPA</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr>
+                <td colspan="7" class="empty-cell">Loading student records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edit Student Modal -->
+  <dialog id="edit-dialog" class="modal-dialog" closedby="any" aria-labelledby="edit-dialog-title">
+    <div class="modal-header">
+      <h1 id="edit-dialog-title">Update Student Information</h1>
+      <button type="button" class="icon-close" id="edit-close-btn" aria-label="Close update dialog">&times;</button>
+    </div>
+    <form id="edit-student-form" novalidate>
+      <input type="hidden" id="edit-record-id" name="id">
+
+      <div class="field">
+        <label for="edit-student-id">Student ID</label>
+        <span id="edit-student-id-hint" class="hint">3–20 letters, numbers, or hyphens</span>
+        <input
+          type="text"
+          id="edit-student-id"
+          name="studentId"
+          required
+          autofocus
+          pattern="[A-Za-z0-9\-]{3,20}"
+          aria-describedby="edit-student-id-hint"
+          data-error="edit-student-id-error"
+        >
+        <div id="edit-student-id-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter 3–20 letters, numbers, or hyphens.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit-full-name">Full Name</label>
+        <span id="edit-full-name-hint" class="hint">2–100 characters</span>
+        <input
+          type="text"
+          id="edit-full-name"
+          name="fullName"
+          required
+          minlength="2"
+          maxlength="100"
+          aria-describedby="edit-full-name-hint"
+          data-error="edit-full-name-error"
+        >
+        <div id="edit-full-name-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter a full name between 2 and 100 characters.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit-email">University Email</label>
+        <span id="edit-email-hint" class="hint">Format: student@bahria.edu.pk</span>
+        <input
+          type="email"
+          id="edit-email"
+          name="email"
+          required
+          aria-describedby="edit-email-hint"
+          data-error="edit-email-error"
+        >
+        <div id="edit-email-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter a valid email address.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit-department">Department</label>
+        <select
+          id="edit-department"
+          name="department"
+          required
+          data-error="edit-department-error"
+        >
+          <option value="Software Engineering">Software Engineering</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Information Technology">Information Technology</option>
+          <option value="Artificial Intelligence">Artificial Intelligence</option>
+          <option value="Cyber Security">Cyber Security</option>
+          <option value="Data Science">Data Science</option>
+        </select>
+        <div id="edit-department-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please select a department.
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="edit-semester">Semester</label>
+          <input
+            type="number"
+            id="edit-semester"
+            name="semester"
+            required
+            min="1"
+            max="8"
+            step="1"
+            data-error="edit-semester-error"
+          >
+          <div id="edit-semester-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter 1–8.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-gpa">CGPA</label>
+          <input
+            type="number"
+            id="edit-gpa"
+            name="gpa"
+            required
+            min="0"
+            max="4"
+            step="0.01"
+            data-error="edit-gpa-error"
+          >
+          <div id="edit-gpa-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter 0.00–4.00.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="edit-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="edit-save-btn">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-dialog" class="modal-dialog modal-compact" closedby="any" aria-labelledby="delete-dialog-title">
+    <h1 id="delete-dialog-title">Delete Student Record?</h1>
+    <p id="delete-dialog-desc" class="modal-body-text">Are you sure you want to remove this student?</p>
+    <form method="dialog" class="modal-actions">
+      <button value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button value="confirm" class="btn btn-danger" id="confirm-delete-btn">Delete Student</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
