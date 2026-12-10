@@ -25,7 +25,7 @@ npm start
 ### Containerized Deployment (Docker Compose)
 ```bash
 docker compose up -d --build
-# Open http://localhost:3000
+# Open http://localhost:8080
 ```
 
 ### Infrastructure as Code (Terraform)

@@ -13,7 +13,7 @@ variable "app_image" {
 variable "app_external_port" {
   description = "Host port mapped to the web application container"
   type        = number
-  default     = 3001
+  default     = 8081
 }
 
 variable "app_internal_port" {
