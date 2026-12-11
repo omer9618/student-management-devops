@@ -1,199 +1,172 @@
-# DEVOPS (SEN-429) — Assignment #2 (Fall 2026)
-## End-to-End Automated DevOps Pipeline: Student Management System
+# Assignment #2: Student Management System DevOps Implementation
 
-| Field | Details |
+- **Student Name:** Muhammad Omer Siddiqui
+- **Enrollment No.:** 02-131232-067
+- **Roll No.:** 90544
+- **Class:** BSE-7A
+- **Course:** DevOps (SEN-429) [CLO-2]
+- **Course Instructor:** Engr. Muhammad Faisal
+- **Institution:** Bahria University (Karachi Campus)
+- **GitHub Repository:** https://github.com/omer9618/student-management-devops
+
+## 1. Application Overview
+
+For this assignment, I built a web-based Student Management System using Node.js (Express) for the backend API, plain HTML/CSS/JavaScript for the frontend, and PostgreSQL 16 for persistent storage when deployed through Docker Compose. For unit testing and standalone single-container runs, the storage layer (`src/storage.js`) falls back to an in-memory store when `DATABASE_URL` is not set.
+
+The application supports all four required operations:
+
+1. Add a student (`POST /api/students`) with input validation in `src/validation.js`.
+2. View all students (`GET /api/students`) in the student table along with summary counts.
+3. Update student information (`PUT /api/students/:id`) using an edit modal.
+4. Delete a student (`DELETE /api/students/:id`) with a confirmation prompt.
+
+### Project Files Included in Submission
+
+| Component | Source Files |
 |---|---|
-| **University** | Bahria University (Karachi Campus) |
-| **Course** | DevOps (SEN-429) — CLO-2 (Complex Engineering Problem) |
-| **Course Instructor** | Engr. Muhammad Faisal |
-| **GitHub Repository** | https://github.com/omer9618/student-management-devops |
-| **Tech Stack** | Node.js 20 / Express, PostgreSQL 16, Git & GitHub, GitHub Actions, Docker & Docker Compose, Terraform (`kreuzwerker/docker`), Ansible 2.16 |
+| Backend API | `src/server.js`, `src/app.js`, `src/storage.js`, `src/validation.js`, `scripts/build.js`, `package.json` |
+| Frontend UI | `public/index.html`, `public/styles.css`, `public/app.js` |
+| Tests & Linting | `tests/students.test.js`, `eslint.config.mjs` |
+| CI Pipeline | `.github/workflows/ci.yml` |
+| Docker | `Dockerfile`, `.dockerignore`, `docker-compose.yml` |
+| Terraform | `terraform/versions.tf`, `terraform/variables.tf`, `terraform/main.tf`, `terraform/outputs.tf`, `terraform/terraform.tfvars` |
+| Ansible | `ansible/inventory.ini`, `ansible/playbook.yml`, `ansible/ansible.cfg`, `ansible/templates/app.env.j2`, `ansible/templates/healthcheck.sh.j2` |
 
----
+## 2. Task 1: Source Code Management (Git and GitHub)
 
-## 1. Application Overview (Student Management System)
+I created a public GitHub repository at https://github.com/omer9618/student-management-devops and pushed the project source code and configuration files.
 
-A full-stack web-based **Student Management System** implementing all four required operations backed by PostgreSQL (with automatic in-memory/file storage fallback for unit tests and standalone container execution):
+The repository uses three branches: `main`, `development`, and `feature/student-search-filter`. Initial commits on `main` added the core application, automated tests, GitHub Actions workflow, and infrastructure files separately. From `main`, I created the `development` branch and branched `feature/student-search-filter` from it to add live student search, department filtering, and an additional test case (`TC-08`). After testing the feature, I merged `feature/student-search-filter` into `development` using `git merge --no-ff` so the merge history remains visible.
 
-1. **Add a student** — `POST /api/students` with client-side HTML5/ARIA validation and server-side schema & duplicate-ID checks (`src/validation.js`).
-2. **View all students** — `GET /api/students` displaying the live student roster, summary statistics (Total Students, Average GPA, Departments), and live search/department filtering in `v1.1.0`.
-3. **Update student information** — `PUT /api/students/:id` through an accessible native `<dialog>` modal editor.
-4. **Delete a student** — `DELETE /api/students/:id` protected by a native confirmation modal.
+![Figure 1: GitHub repository overview showing source code and configuration files](screenshots/task1-01-github-repo.png)
 
-### Key Editable Source Files
-- **Application Backend:** `src/server.js`, `src/app.js`, `src/storage.js`, `src/validation.js`, `scripts/build.js`, `package.json`
-- **Application Frontend:** `public/index.html`, `public/styles.css`, `public/app.js`
-- **Automated Tests & Linting:** `tests/students.test.js`, `eslint.config.mjs`
-- **CI Pipeline:** `.github/workflows/ci.yml`
-- **Containerization:** `Dockerfile`, `.dockerignore`, `docker-compose.yml`
-- **Infrastructure as Code (Terraform):** `terraform/versions.tf`, `terraform/variables.tf`, `terraform/main.tf`, `terraform/outputs.tf`, `terraform/terraform.tfvars`
-- **Configuration Management (Ansible):** `ansible/inventory.ini`, `ansible/playbook.yml`, `ansible/ansible.cfg`, `ansible/templates/app.env.j2`, `ansible/templates/healthcheck.sh.j2`
+![Figure 2: GitHub branches page showing main, development, and feature/student-search-filter](screenshots/task1-02-github-branches.png)
 
----
+![Figure 3: Commit history on the development branch including the feature branch merge](screenshots/task1-03-github-commits-development.png)
 
-## 2. Task 1 — Source Code Management (Git & GitHub)
+![Figure 4: Local terminal output of git branch and commit graph](screenshots/task1-04-git-graph-terminal.png)
 
-- **Repository URL:** https://github.com/omer9618/student-management-devops
-- **Branches Created & Pushed:** `main`, `development`, and `feature/student-search-filter`
-- **Commits & Branching Workflow:**
-  1. Initialized the repository on `main` with incremental, meaningful commits covering core application code, automated testing/ESLint, GitHub Actions CI, and Docker/Terraform/Ansible infrastructure.
-  2. Created the `development` branch from `main` and branched `feature/student-search-filter` from `development`.
-  3. Implemented live search, department filtering, and test case `TC-08` on `feature/student-search-filter`, then merged the feature branch into `development` (`git merge --no-ff`).
-  4. Merged `development` into `main` for the `v1.1.0` deployment update in Task 7.
+## 3. Task 2: Build and Continuous Integration (GitHub Actions)
 
-### Repository Overview
-![GitHub Repository Overview](screenshots/task1-01-github-repo.png)
+Continuous integration is configured in `.github/workflows/ci.yml`. The workflow runs on pushes and pull requests to `main`, `development`, and `feature/**`.
 
-### GitHub Branches (`main`, `development`, `feature/student-search-filter`)
-![GitHub Branches](screenshots/task1-02-github-branches.png)
+Each pipeline run performs the following steps on `ubuntu-latest`:
 
-### Commit History & Feature Merge into `development`
-![GitHub Commits on development](screenshots/task1-03-github-commits-development.png)
+1. Checks out the repository with `actions/checkout@v4`.
+2. Sets up Node.js 20 with `actions/setup-node@v4`.
+3. Installs dependencies with `npm ci`.
+4. Runs ESLint (`npm run lint`) to check code quality.
+5. Builds the application (`npm run build`), which checks JS syntax and outputs build files to `dist/`.
+6. Runs the automated test suite (`npm test`).
+7. Verifies the Docker image build (`docker build -t student-management-system:ci .`).
+8. Uploads `dist/` as a build artifact.
 
-### Local Git Branch & Commit Graph
-![Git Branch and Graph Terminal Output](screenshots/task1-04-git-graph-terminal.png)
+![Figure 5: GitHub Actions workflow runs showing successful builds across branches](screenshots/task2-01-github-actions-list.png)
 
----
+![Figure 6: Summary view of a passing GitHub Actions CI run](screenshots/task2-02-github-actions-run-summary.png)
 
-## 3. Task 2 — Build and Continuous Integration (GitHub Actions)
+![Figure 7: Individual job steps passing inside the Build, Lint, and Test job](screenshots/task2-03-github-actions-job-steps.png)
 
-- **Editable Workflow File:** `.github/workflows/ci.yml`
-- **Triggers:** Push and Pull Requests on `main`, `development`, and `feature/**`
-- **Automated Pipeline Stages:**
-  1. Source-code checkout (`actions/checkout@v4`)
-  2. Node.js 20 environment setup with npm caching (`actions/setup-node@v4`)
-  3. Deterministic dependency installation (`npm ci`)
-  4. Static code quality check (`npm run lint` via ESLint)
-  5. Application build verification & artifact generation (`npm run build` -> `dist/`)
-  6. Automated test execution (`npm test`)
-  7. Docker image build verification (`docker build -t student-management-system:ci .`)
-  8. Build artifact upload (`actions/upload-artifact@v4`)
+## 4. Task 3: Automated Testing and Code Quality
 
-### GitHub Actions Workflow Runs
-![GitHub Actions Workflow Runs](screenshots/task2-01-github-actions-list.png)
+Automated tests are written in `tests/students.test.js` using Node's built-in `node:test` runner and `supertest`. Code style and static checks are configured in `eslint.config.mjs`.
 
-### Successful CI Pipeline Run Summary
-![GitHub Actions Run Summary](screenshots/task2-02-github-actions-run-summary.png)
+The test suite includes 8 test cases:
 
-### Detailed Passing CI Job Steps
-![GitHub Actions Job Steps](screenshots/task2-03-github-actions-job-steps.png)
+- `TC-01`: `GET /api/health` returns status 200 and service metadata.
+- `TC-02`: `GET /api/students` returns the seeded list of students.
+- `TC-03`: `POST /api/students` creates a new student and increases the student count.
+- `TC-04`: `POST /api/students` returns HTTP 400 when given invalid fields.
+- `TC-05`: `POST /api/students` returns HTTP 409 on duplicate student ID or email.
+- `TC-06`: `PUT /api/students/:id` updates an existing student record.
+- `TC-07`: `DELETE /api/students/:id` removes a student and returns 404 on subsequent lookup.
+- `TC-08`: `GET /api/students?search=&department=` filters students by search text and department.
 
----
+All 8 tests run locally via `npm test` and automatically in GitHub Actions on every push.
 
-## 4. Task 3 — Automated Testing and Code Quality
+![Figure 8: Terminal execution output of ESLint, build script, and automated tests](screenshots/task3-01-tests-lint-build.png)
 
-- **Editable Test Suite:** `tests/students.test.js` (Node.js native `node:test` + `supertest`)
-- **Code Quality Configuration:** `eslint.config.mjs` (ESLint 9 flat config enforcing strict equality, unused variable checks, `const`/`let` discipline)
-- **8 Automated Test Cases Executed Automatically (Locally & in CI):**
-  - `TC-01`: `GET /api/health` returns healthy service status and version
-  - `TC-02`: `GET /api/students` returns all seeded students
-  - `TC-03`: `POST /api/students` adds a new student and persists it
-  - `TC-04`: `POST /api/students` rejects malformed/out-of-range inputs with HTTP `400`
-  - `TC-05`: `POST /api/students` rejects duplicate Student ID or email with HTTP `409`
-  - `TC-06`: `PUT /api/students/:id` updates an existing student record
-  - `TC-07`: `DELETE /api/students/:id` deletes a student and verifies `404` afterwards
-  - `TC-08`: `GET /api/students?search=&department=` filters students accurately
+## 5. Task 4: Containerization Using Docker
 
-### Automated Test, Lint & Build Execution Output
-![Automated Testing, Lint, and Build Output](screenshots/task3-01-tests-lint-build.png)
+The `Dockerfile` uses a two-stage build based on `node:20-alpine`. The builder stage installs dependencies and runs `npm run build`; the runtime stage installs only production dependencies, copies the built files, creates a non-root user (`appuser`), exposes port 3000, and defines a `HEALTHCHECK` against `/api/health`.
 
----
+Because port 3000 was already occupied on the local machine, host port 8080 is mapped to container port 3000 (`8080:3000`). I first built `student-management-system:1.0` and tested it as a standalone container (`docker run -d --name sms-standalone -p 8080:3000 student-management-system:1.0`). Next, I configured `docker-compose.yml` to run two services on a shared bridge network (`sms-network`): `db` (`postgres:16-alpine` with a named volume `sms_pgdata` and healthcheck) and `app` (which waits until `db` is healthy).
 
-## 5. Task 4 — Containerization Using Docker
+![Figure 9: Docker image list, standalone container run with port mapping 8080:3000, and health check](screenshots/task4-01-docker-build-and-run.png)
 
-- **Editable Files:** `Dockerfile` (multi-stage `node:20-alpine` build running as non-root `appuser` with `HEALTHCHECK`), `.dockerignore`, and `docker-compose.yml`
-- **Container & Port Mapping Verification:**
-  - Built image `student-management-system:1.0` (`50.2 MB` content size).
-  - Ran standalone container `sms-standalone` with port mapping `-p 8080:3000` and verified `GET http://localhost:8080/api/health` and `/api/students`.
-  - Deployed multi-service stack via `docker compose up -d --build`:
-    - `sms-postgres-db` (`postgres:16-alpine`) with persistent named volume `sms_pgdata` and `pg_isready` healthcheck.
-    - `sms-web-app` (`student-management-system:1.0`) waiting on `db: service_healthy`, connected over bridge network `sms-network`, mapped to `0.0.0.0:8080->3000/tcp`.
+![Figure 10: Docker Compose startup, running services, and PostgreSQL-backed health check](screenshots/task4-02-docker-compose.png)
 
-### Docker Image Build & Standalone Container (`8080:3000`)
-![Docker Build and Standalone Run](screenshots/task4-01-docker-build-and-run.png)
+## 6. Task 5: Infrastructure as Code Using Terraform
 
-### Docker Compose Stack (Application + PostgreSQL 16)
-![Docker Compose Up and Verification](screenshots/task4-02-docker-compose.png)
+Terraform (v1.17.3) was installed locally and configured in the `terraform/` directory using the local Docker provider (`kreuzwerker/docker` v3.0.2) instead of a paid cloud service.
 
----
+The configuration files (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`, and `terraform.tfvars`) define five resources:
 
-## 6. Task 5 — Infrastructure as Code Using Terraform
+1. `docker_network.sms_network` (`sms-tf-network`)
+2. `docker_volume.sms_db_volume` (`sms-tf-pgdata`)
+3. `docker_image.postgres` (`postgres:16-alpine`)
+4. `docker_container.postgres` (`sms-tf-postgres`)
+5. `docker_container.app` (`sms-tf-web-app`, mapped on port `8081:3000`)
 
-- **Editable Files:** `terraform/versions.tf`, `terraform/variables.tf`, `terraform/main.tf`, `terraform/outputs.tf`, `terraform/terraform.tfvars`
-- **Provider:** Local Docker provider (`kreuzwerker/docker v3.0.2`), avoiding paid cloud services.
-- **5 Provisioned Infrastructure Resources:**
-  1. `docker_network.sms_network` (`sms-tf-network`)
-  2. `docker_volume.sms_db_volume` (`sms-tf-pgdata`)
-  3. `docker_image.postgres` (`postgres:16-alpine`)
-  4. `docker_container.postgres` (`sms-tf-postgres` with healthcheck & mounted volume)
-  5. `docker_container.app` (`sms-tf-web-app` mapped on port `8081:3000` connected to PostgreSQL)
-- **Variables & Outputs:** Parameterized via `variables.tf` / `terraform.tfvars` and exported via 5 outputs (`network_name`, `volume_name`, `db_container_name`, `app_container_id`, `app_url`).
-- **All 6 Required Commands Executed:** `terraform init`, `terraform validate`, `terraform plan`, `terraform apply`, `terraform output`, and `terraform destroy`.
+Input parameters such as project prefix, image tags, ports, and database credentials are declared in `variables.tf` and set in `terraform.tfvars`. Five outputs (`network_name`, `volume_name`, `db_container_name`, `app_container_id`, and `app_url`) are defined in `outputs.tf`. All six required commands (`init`, `validate`, `plan`, `apply`, `output`, and `destroy`) were executed in order.
 
-### Terraform Init, Validate & Plan
-![Terraform Init, Validate, and Plan](screenshots/task5-01-terraform-init-validate-plan.png)
+![Figure 11: Terminal output of terraform init, terraform validate, and terraform plan](screenshots/task5-01-terraform-init-validate-plan.png)
 
-### Terraform Apply, Live Container Verification & Outputs
-![Terraform Apply and Output](screenshots/task5-02-terraform-apply-output-verify.png)
+![Figure 12: Terminal output of terraform apply, terraform output, and live container check](screenshots/task5-02-terraform-apply-output-verify.png)
 
-### Terraform Destroy (Clean Teardown)
-![Terraform Destroy](screenshots/task5-03-terraform-destroy.png)
+![Figure 13: Terminal output of terraform destroy removing all 5 provisioned resources](screenshots/task5-03-terraform-destroy.png)
 
----
+## 7. Task 6: Configuration Management Using Ansible
 
-## 7. Task 6 — Configuration Management Using Ansible
+The Ansible files are stored in `ansible/` (`inventory.ini`, `playbook.yml`, `ansible.cfg`, and Jinja2 templates in `ansible/templates/`). Since the Ansible control node requires Linux, I ran Ansible 2.16.3 inside an Ubuntu 24.04 controller container connecting over SSH to a separate Ubuntu 24.04 managed node container (`sms-managed-node`), defined in `ansible/Dockerfile.controller` and `ansible/Dockerfile.target`.
 
-- **Editable Files:** `ansible/inventory.ini`, `ansible/playbook.yml`, `ansible/ansible.cfg`, `ansible/templates/app.env.j2`, `ansible/templates/healthcheck.sh.j2` (plus reproducible Dockerfiles `ansible/Dockerfile.controller` and `ansible/Dockerfile.target` for local SSH execution on Windows).
-- **Automated Configuration Tasks (8 tasks total):**
-  1. Update APT cache (`cache_valid_time: 3600` for idempotency)
-  2. Install runtime & DevOps dependencies (`curl`, `git`, `ca-certificates`, `jq`, `nodejs`)
-  3. Create dedicated system group `smsapp`
-  4. Create dedicated non-login system user `smsapp`
-  5. Create application directory hierarchy (`/opt/student-management-system/{config,logs,scripts}`)
-  6. Render and deploy templated environment configuration (`app.env`)
-  7. Render and deploy executable healthcheck monitoring script (`healthcheck.sh`, mode `0755`)
-  8. Configure system-wide shell profile (`/etc/profile.d/sms-env.sh`)
-- **Idempotency Verification:**
-  - **Run 1:** `ok=9  changed=7  unreachable=0  failed=0`
-  - **Run 2:** `ok=9  changed=0  unreachable=0  failed=0` (zero changes on re-execution)
+The playbook automates the following tasks on `[app_servers]`:
 
-### Ansible Connectivity Check & Playbook Run 1 (Initial Configuration)
-![Ansible Ping and Run 1](screenshots/task6-01-ansible-run1.png)
+1. Updates the APT cache (`cache_valid_time: 3600`).
+2. Installs required packages (`curl`, `git`, `ca-certificates`, `jq`, `nodejs`).
+3. Creates the system group and user (`smsapp`).
+4. Creates `/opt/student-management-system` along with `config`, `logs`, and `scripts` subdirectories.
+5. Renders and deploys `app.env` from `templates/app.env.j2`.
+6. Renders and deploys an executable `healthcheck.sh` script from `templates/healthcheck.sh.j2`.
+7. Writes `/etc/profile.d/sms-env.sh` with application environment variables.
 
-### Ansible Playbook Run 2 (Idempotency Verified: `changed=0`) & Target Verification
-![Ansible Run 2 Idempotency](screenshots/task6-02-ansible-run2-idempotency.png)
+On the first run, Ansible applied all changes (`ok=9`, `changed=7`, `failed=0`). Running the exact same playbook a second time produced `ok=9`, `changed=0`, `failed=0`, demonstrating idempotency.
 
----
+![Figure 14: First Ansible playbook run applying initial server configuration (changed=7)](screenshots/task6-01-ansible-run1.png)
 
-## 8. Task 7 — Application Deployment, Live CRUD Verification & Version Update
+![Figure 15: Second Ansible playbook run demonstrating idempotency (changed=0)](screenshots/task6-02-ansible-run2-idempotency.png)
 
-### 8.1 Initial Deployment (`v1.0.0`) & Verification of All Four CRUD Functions
-Deployed via `docker compose up -d --build` and accessed live in the browser at `http://localhost:8080` with PostgreSQL connected.
+## 8. Task 7: Application Deployment
 
-#### Function 1 — View All Students (`v1.0.0`, PostgreSQL Connected)
-![View All Students](screenshots/task7-01-v1-view-students.png)
+### 8.1 Initial Deployment (v1.0.0) and Functional Verification
 
-#### Function 2 — Add a Student (`Omar Farooq`, `02-131232-099`)
-![Add Student](screenshots/task7-02-v1-add-student.png)
+I deployed version `1.0.0` using `docker compose up -d --build` and opened `http://localhost:8080` in a browser. The status badge confirmed the app was connected to PostgreSQL. I then verified all four functions directly in the UI:
 
-#### Function 3 — Update Student Information (Modal & Saved Update to `Omar Farooq (Honors)`, Sem 8, CGPA `3.95`)
-![Edit Student Modal](screenshots/task7-03a-v1-edit-modal.png)
-![Updated Student Roster](screenshots/task7-03b-v1-updated-student.png)
+1. **View all students:** Confirmed the initial 3 seeded records loaded from PostgreSQL.
+2. **Add a student:** Added `Omar Farooq` (`02-131232-099`) via the form and verified the count updated to 4.
+3. **Update student information:** Opened the Edit dialog for `Omar Farooq`, updated the name to `Omar Farooq (Honors)`, semester to `8`, and CGPA to `3.95`, and saved.
+4. **Delete a student:** Clicked Delete on `Bilal Ahmed Khan`, confirmed in the dialog, and verified the record was removed.
 
-#### Function 4 — Delete a Student (Confirmation Modal & Removal of `Bilal Ahmed Khan`)
-![Delete Confirmation Modal](screenshots/task7-04a-v1-delete-modal.png)
-![After Deleting Student](screenshots/task7-04b-v1-deleted-student.png)
+![Figure 16: Running v1.0.0 application displaying seeded students from PostgreSQL](screenshots/task7-01-v1-view-students.png)
 
-### 8.2 Application Update & Redeployment (`v1.0.0` -> `v1.1.0`)
-1. Merged `development` (containing live search & department filter from `feature/student-search-filter`) into `main`, bumped the Docker Compose image tag to `student-management-system:1.1`, and pushed to GitHub (passing CI).
-2. Rebuilt and redeployed via `docker compose up -d --build`. Only the `app` container was recreated while `sms-postgres-db` and volume `sms_pgdata` preserved all previously added/updated student records (`Omar Farooq (Honors)` remained intact).
-3. Verified `v1.1.0` badge and tested the new live search and department dropdown filter in the browser.
+![Figure 17: Adding a new student record (Omar Farooq) through the web form](screenshots/task7-02-v1-add-student.png)
 
-#### Redeployment Terminal Output (`v1.0.0` -> `v1.1.0`)
-![Redeployment Terminal Output](screenshots/task7-07-v1.1-redeploy-terminal.png)
+![Figure 18: Edit Student modal used to update semester and CGPA](screenshots/task7-03a-v1-edit-modal.png)
 
-#### Live Running `v1.1.0` Application (Persisted PostgreSQL Data + New Filter Bar)
-![Updated v1.1.0 Deployment](screenshots/task7-05-v1.1-updated-deployment.png)
+![Figure 19: Student list after saving the updated information](screenshots/task7-03b-v1-updated-student.png)
 
-#### Verifying New `v1.1.0` Live Search & Department Filter Feature
-![v1.1.0 Search and Department Filter](screenshots/task7-06-v1.1-search-filter-demo.png)
+![Figure 20: Delete confirmation dialog before removing a student record](screenshots/task7-04a-v1-delete-modal.png)
+
+![Figure 21: Student list after deleting Bilal Ahmed Khan](screenshots/task7-04b-v1-deleted-student.png)
+
+### 8.2 Updating and Redeploying the Application (v1.1.0)
+
+To demonstrate updating and redeploying the application, I merged `development` (which contained the search bar and department filter from `feature/student-search-filter`) into `main`, updated the image tag in `docker-compose.yml` to `student-management-system:1.1`, and ran `docker compose up -d --build`.
+
+Docker Compose rebuilt and recreated only the `app` container while keeping `sms-postgres-db` and the `sms_pgdata` volume intact. Reloading `http://localhost:8080` showed the updated `v1.1.0` badge, all previously saved records (`Omar Farooq (Honors)` included), and the working search and department filter controls.
+
+![Figure 22: Terminal output of rebuilding and redeploying v1.1.0 with Docker Compose](screenshots/task7-07-v1.1-redeploy-terminal.png)
+
+![Figure 23: Running v1.1.0 application after redeployment with persisted PostgreSQL data](screenshots/task7-05-v1.1-updated-deployment.png)
+
+![Figure 24: Verifying the new live search and department filter feature in v1.1.0](screenshots/task7-06-v1.1-search-filter-demo.png)
